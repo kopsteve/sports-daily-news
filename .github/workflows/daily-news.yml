@@ -1,0 +1,40 @@
+name: 每日体育新闻
+
+on:
+  schedule:
+    # 每天北京时间 12:00（UTC 04:00）。注意 GitHub Actions cron 可能有几分钟延迟
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 抓取新闻、生成页面并推送微信
+        env:
+          WECHAT_APPID: ${{ secrets.WECHAT_APPID }}
+          WECHAT_APPSECRET: ${{ secrets.WECHAT_APPSECRET }}
+          WECHAT_OPENID: ${{ secrets.WECHAT_OPENID }}
+          WECHAT_TEMPLATE_ID: ${{ secrets.WECHAT_TEMPLATE_ID }}
+        run: python3 scripts/fetch_news.py
+
+      - name: 提交并推送页面更新
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "页面无变化，跳过提交"
+          else
+            git commit -m "update news $(TZ=Asia/Shanghai date +%F)"
+            git push
+          fi
