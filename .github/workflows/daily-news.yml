@@ -2,8 +2,8 @@ name: 每日体育新闻
 
 on:
   schedule:
-    # 每天北京时间 12:00（UTC 04:00）。注意 GitHub Actions cron 可能有几分钟延迟
-    - cron: '0 4 * * *'
+    # 每天北京时间 12:07（UTC 04:07）。错开整点，避免 GitHub 整点高峰的定时延迟
+    - cron: '7 4 * * *'
   workflow_dispatch:
 
 permissions:
